@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f6f6f3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FlowerAI" />
+  <title>FlowerAI — Study Workspace</title>
+
+  <!-- Mobile App (PWA) Manifest & Icon -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+
+  <!-- Markdown, Sanitizer, Math (KaTeX), and Diagrams (Mermaid) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --surface-alt: #f9f9f7;
+      --accent: #3d5a47;
+      --accent-soft: #eef2ef;
+      --user-bg: #f2f3ef;
+      --text: #1c1d1b;
+      --muted: #6c6e68;
+      --border: #e3e4de;
+      --app-font: 'Inter', -apple-system, sans-serif;
+      --chat-size: 14.5px;
+    }
+
+    body[data-theme="stone"] {
+      --bg: #f7f5f2;
+      --accent: #7a5c43;
+      --accent-soft: #f3efe9;
+      --user-bg: #efece6;
+      --border: #e5e0d8;
+    }
+
+    body[data-theme="slate"] {
+      --bg: #f4f5f7;
+      --accent: #3f4e68;
+      --accent-soft: #edf0f5;
+      --user-bg: #ebedf2;
+      --border: #dfe2e8;
+    }
+
+    body[data-theme="ink"] {
+      --bg: #f5f5f5;
+      --accent: #181818;
+      --accent-soft: #efefef;
+      --user-bg: #ebebeb;
+      --border: #e0e0e0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--app-font);
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 920px;
+      height: calc(100dvh - 32px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: appAppear 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes appAppear {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    header {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.3s ease, color 0.3s ease, transform 0.25s ease;
+    }
+
+    .logo-mark:hover { transform: scale(1.06); }
+
+    .brand h1 {
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-subtle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-subtle:hover {
+      background: var(--surface-alt);
+      border-color: var(--muted);
+      transform: translateY(-1px);
+    }
+
+    .btn-subtle:active { transform: scale(0.97); }
+
+    .drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding: 0 22px;
+      background: var(--surface-alt);
+      border-bottom: 0 solid var(--border);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.3s ease;
+    }
+
+    .drawer.open {
+      max-height: 420px;
+      opacity: 1;
+      padding: 16px 22px;
+      border-bottom-width: 1px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 140px;
+      flex: 1;
+    }
+
+    .field label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field input, .field select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .theme-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      height: 33px;
+    }
+
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--border);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dot:hover { transform: scale(1.1); }
+    .dot.active {
+      box-shadow: 0 0 0 2px var(--accent);
+      transform: scale(1.12);
+    }
+
+    .modes {
+      display: flex;
+      gap: 6px;
+      padding: 10px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      overflow-x: auto;
+    }
+
+    .mode-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mode-btn:hover { color: var(--text); background: var(--surface-alt); }
+
+    .mode-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      line-height: 1.65;
+      font-size: var(--chat-size);
+      word-break: break-word;
+      animation: msgIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      width: fit-content;
+      max-width: 88%;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: pulseDot 1.2s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .msg.ai .md-block > *:first-child { margin-top: 0; }
+    .msg.ai .md-block > *:last-child { margin-bottom: 0; }
+    .msg.ai h1, .msg.ai h2, .msg.ai h3, .msg.ai h4 {
+      margin: 14px 0 6px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .msg.ai h1 { font-size: 1.2em; }
+    .msg.ai h2 { font-size: 1.1em; }
+    .msg.ai h3 { font-size: 1.02em; }
+    .msg.ai p { margin: 0 0 10px; }
+    .msg.ai ul, .msg.ai ol { margin: 0 0 10px; padding-left: 22px; }
+    .msg.ai li { margin-bottom: 4px; }
+    .msg.ai hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .msg.ai blockquote {
+      margin: 8px 0;
+      padding: 6px 12px;
+      border-left: 2px solid var(--accent);
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+    .msg.ai code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.87em;
+      background: var(--surface-alt);
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .msg.ai pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      overflow-x: auto;
+    }
+    .msg.ai pre code { background: none; border: none; padding: 0; }
+    .msg.ai table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+      font-size: 0.92em;
+    }
+    .msg.ai th, .msg.ai td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .msg.ai th { background: var(--surface-alt); }
+    .katex-display { overflow-x: auto; padding: 4px 0; }
+
+    .word-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-bottom: 1.5px dashed var(--accent);
+      padding: 0 5px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s ease, transform 0.15s ease;
+      user-select: none;
+    }
+
+    .word-switch:hover { background: var(--user-bg); }
+    .word-switch .ws-count { font-size: 0.72em; opacity: 0.75; }
+
+    @keyframes wordPop {
+      from { opacity: 0.3; transform: translateY(-2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .word-pop { animation: wordPop 0.2s ease; }
+
+    .sel-toolbar {
+      position: fixed;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      animation: msgIn 0.16s ease;
+    }
+    .sel-toolbar.visible { display: flex; }
+
+    .sel-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sel-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .sel-btn:disabled { opacity: 0.5; cursor: wait; }
+
+    .visual-box {
+      margin: 12px 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      animation: msgIn 0.35s ease;
+    }
+
+    .svg-frame {
+      width: 100%;
+      height: 290px;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+
+    .test-card {
+      margin: 8px 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      min-width: min(560px, 74vw);
+      animation: msgIn 0.35s ease;
+    }
+
+    .test-title {
+      margin: 0 0 14px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.15em;
+      font-weight: 600;
+      color: var(--text);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .test-section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 16px 0 8px;
+    }
+
+    .test-q {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .test-q-text {
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .mcq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mcq-opt {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      background: var(--surface);
+      font-size: 0.92em;
+      transition: all 0.15s ease;
+    }
+
+    .mcq-opt:hover {
+      background: var(--surface-alt);
+      border-color: var(--muted);
+    }
+
+    .mcq-opt input[type="radio"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .mcq-opt:has(input:checked) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .bubble-input {
+      width: 100%;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.92em;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bubble-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .explain-input {
+      width: 100%;
+      min-height: 74px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92em;
+      resize: vertical;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .explain-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .test-submit-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9em;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .test-submit-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .test-submit-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+    .attachments-bar {
+      display: flex;
+      gap: 8px;
+      padding: 0 22px 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: msgIn 0.2s ease;
+    }
+
+    .chip button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0;
+    }
+
+    .composer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .attach-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .attach-btn:hover {
+      border-color: var(--muted);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    textarea#promptInput {
+      flex: 1;
+      resize: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      min-height: 40px;
+      max-height: 140px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea#promptInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .send-btn {
+      padding: 0 18px;
+      height: 40px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 0.86rem;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .send-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .send-btn:active { transform: scale(0.97); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      .app { height: 100dvh; border-radius: 0; border: none; }
+      .msg { max-width: 94%; }
+      .test-card { min-width: 100%; }
+      header, .modes, .chat, .composer { padding-left: 14px; padding-right: 14px; }
+    }
+  </style>
+</head>
+<body data-theme="sage">
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m3 4.5a4.5 4.5 0 1 0 4.5-4.5M12 16.5V15m4.5-3H15"/>
+            <circle cx="12" cy="12" r="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="brandTitle">FlowerAI</h1>
+          <small>Study Workspace</small>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-subtle" id="customizeBtn">Settings</button>
+        <button class="btn-subtle" id="clearBtn">New Session</button>
+      </div>
+    </header>
+
+    <div class="drawer" id="drawer">
+      <div class="field" style="min-width: 150px;">
+        <label>Palette</label>
+        <div class="theme-dots">
+          <div class="dot active" data-theme="sage" style="background:#3d5a47" title="Botanical Sage"></div>
+          <div class="dot" data-theme="stone" style="background:#7a5c43" title="Warm Stone"></div>
+          <div class="dot" data-theme="slate" style="background:#3f4e68" title="Muted Slate"></div>
+          <div class="dot" data-theme="ink" style="background:#181818" title="Monochrome Ink"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Font</label>
+        <select id="fontSelect">
+          <option value="'Inter', -apple-system, sans-serif">Inter (Clean Sans)</option>
+          <option value="'Lora', Georgia, serif">Lora (Editorial Serif)</option>
+          <option value="'IBM Plex Mono', monospace">IBM Plex Mono</option>
+        </select>
+      </div>
+
+      <div class="field" style="max-width: 110px;">
+        <label>Size</label>
+        <input id="sizeRange" type="range" min="13" max="18" step="0.5" value="14.5" />
+      </div>
+
+      <div class="field">
+        <label>Teaching Style</label>
+        <select id="toneSelect">
+          <option value="analytical">Clear & Analytical</option>
+          <option value="concise">Concise & Direct</option>
+          <option value="socratic">Socratic Tutor</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Name</label>
+        <input id="nameInput" type="text" value="FlowerAI" placeholder="Workspace name" />
+      </div>
+
+      <div class="field">
+        <label>Language</label>
+        <input id="language" type="text" value="Auto (match user)" placeholder="Any language" />
+      </div>
+
+      <div class="field" style="min-width: 185px;">
+        <label>AI Model</label>
+        <input id="modelInput" type="text" value="gemini-3.5-flash-lite" placeholder="gemini-3.5-flash-lite" />
+      </div>
+
+      <div class="field" style="min-width: 210px;">
+        <label>Gemini API Key</label>
+        <input id="apiKey" type="password" placeholder="Paste Gemini API key" />
+      </div>
+    </div>
+
+    <div class="modes">
+      <button class="mode-btn active" data-mode="write">Explain</button>
+      <button class="mode-btn" data-mode="draw">Visual Diagram</button>
+      <button class="mode-btn" data-mode="quiz">Test</button>
+    </div>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="attachments-bar" id="attachmentsBar"></div>
+
+    <div class="composer">
+      <label class="attach-btn" title="Attach files, images, or videos" aria-label="Attach files">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+        </svg>
+        <input id="fileInput" type="file" multiple accept="image/*,video/*,application/pdf,.txt,.md,.csv" hidden />
+      </label>
+      <textarea id="promptInput" rows="1" placeholder="Ask a question, switch to Test to generate a test, or attach files..."></textarea>
+      <button class="send-btn" id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <div class="sel-toolbar" id="selToolbar">
+    <button class="sel-btn" id="switchWordBtn">↻ Switch word</button>
+    <button class="sel-btn" id="explainSelBtn">Explain</button>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+
+    let currentMode = 'write';
+    let attachedFiles = [];
+    let chatHistory = [];
+    let testCounter = 0;
+    let activeSelection = null;
+
+    const chatEl = document.getElementById('chat');
+    const drawer = document.getElementById('drawer');
+    const customizeBtn = document.getElementById('customizeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const fontSelect = document.getElementById('fontSelect');
+    const sizeRange = document.getElementById('sizeRange');
+    const toneSelect = document.getElementById('toneSelect');
+    const nameInput = document.getElementById('nameInput');
+    const langInput = document.getElementById('language');
+    const modelInput = document.getElementById('modelInput');
+    const apiKeyInput = document.getElementById('apiKey');
+    const attachmentsBar = document.getElementById('attachmentsBar');
+    const fileInput = document.getElementById('fileInput');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const selToolbar = document.getElementById('selToolbar');
+    const switchWordBtn = document.getElementById('switchWordBtn');
+    const explainSelBtn = document.getElementById('explainSelBtn');
+
+    function showWelcome() {
+      chatEl.innerHTML = `<div class="msg ai"><div class="md-block"><p>Ready. Choose <strong>Explain</strong>, <strong>Visual Diagram</strong>, or <strong>Test</strong> above—or highlight any word in a reply to switch through alternative phrasings or ask for an explanation.</p></div></div>`;
+    }
+
+    function savePrefs() {
+      const prefs = {
+        minTheme: document.body.dataset.theme,
+        minFont: fontSelect.value,
+        size: sizeRange.value,
+        minTone: toneSelect.value,
+        name: nameInput.value,
+        language: langInput.value,
+        model: modelInput.value,
+        apiKey: apiKeyInput.value
+      };
+      localStorage.setItem('flowerai_prefs', JSON.stringify(prefs));
+    }
+
+    function loadPrefs() {
+      const raw = localStorage.getItem('flowerai_prefs');
+      if (!raw) return showWelcome();
+      try {
+        const p = JSON.parse(raw);
+        if (p.minTheme) {
+          document.body.dataset.theme = p.minTheme;
+          document.querySelectorAll('.dot').forEach(d => d.classList.toggle('active', d.dataset.theme === p.minTheme));
+        }
+        if (p.minFont) {
+          fontSelect.value = p.minFont;
+          document.documentElement.style.setProperty('--app-font', p.minFont);
+        }
+        if (p.size) {
+          sizeRange.value = p.size;
+          document.documentElement.style.setProperty('--chat-size', p.size + 'px');
+        }
+        if (p.minTone) toneSelect.value = p.minTone;
+        if (p.name) {
+          nameInput.value = p.name;
+          document.getElementById('brandTitle').textContent = p.name;
+        }
+        if (p.language) langInput.value = p.language;
+        if (p.model && p.model !== 'gemini-2.5-flash') modelInput.value = p.model;
+        if (p.apiKey) apiKeyInput.value = p.apiKey;
+      } catch {}
+      showWelcome();
+    }
+
+    customizeBtn.onclick = () => drawer.classList.toggle('open');
+
+    clearBtn.onclick = () => {
+      chatHistory = [];
+      hideSelToolbar();
+      showWelcome();
+    };
+
+    document.querySelectorAll('.dot').forEach(dot => {
+      dot.onclick = () => {
+        document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        document.body.dataset.theme = dot.dataset.theme;
+        savePrefs();
+      };
+    });
+
+    fontSelect.onchange = () => {
+      document.documentElement.style.setProperty('--app-font', fontSelect.value);
+      savePrefs();
+    };
+
+    sizeRange.oninput = () => {
+      document.documentElement.style.setProperty('--chat-size', sizeRange.value + 'px');
+      savePrefs();
+    };
+
+    nameInput.oninput = () => {
+      document.getElementById('brandTitle').textContent = nameInput.value.trim() || 'FlowerAI';
+      savePrefs();
+    };
+
+    toneSelect.addEventListener('change', savePrefs);
+    [langInput, modelInput, apiKeyInput].forEach(el => el.addEventListener('input', savePrefs));
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+      };
+    });
+
+    fileInput.addEventListener('change', async (e) => {
+      for (const file of e.target.files) {
+        if (file.size > 18 * 1024 * 1024) {
+          alert(`"${file.name}" exceeds the 18MB browser upload limit.`);
+          continue;
+        }
+        const base64 = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+        attachedFiles.push({
+          name: file.name,
+          mimeType: file.type || 'text/plain',
+          data: base64.split(',')[1]
+        });
+      }
+      fileInput.value = '';
+      renderAttachments();
+    });
+
+    function renderAttachments() {
+      attachmentsBar.innerHTML = '';
+      attachedFiles.forEach((f, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.textContent = f.name + ' ';
+        const rm = document.createElement('button');
+        rm.textContent = '×';
+        rm.onclick = () => { attachedFiles.splice(idx, 1); renderAttachments(); };
+        chip.appendChild(rm);
+        attachmentsBar.appendChild(chip);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function safeParseTestJson(str) {
+      try {
+        return JSON.parse(str);
+      } catch {
+        try {
+          const start = str.indexOf('{');
+          const end = str.lastIndexOf('}');
+          if (start !== -1 && end > start) {
+            const sliced = str.slice(start, end + 1).replace(/,\s*([\]}])/g, '$1');
+            return JSON.parse(sliced);
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    function renderMarkdownWithMath(rawText) {
+      const mathBlocks = [];
+      const protectedText = rawText
+        .replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?:\\.|[^$\n])+?\$/g, match => {
+          const token = `XZMATH${mathBlocks.length}ZX`;
+          mathBlocks.push(match);
+          return token;
+        });
+
+      let html = window.marked
+        ? marked.parse(protectedText, { breaks: true, gfm: true })
+        : escapeHtml(protectedText);
+
+      if (window.DOMPurify) {
+        html = DOMPurify.sanitize(html);
+      }
+
+      mathBlocks.forEach((mathStr, idx) => {
+        html = html.replace(`XZMATH${idx}ZX`, () => escapeHtml(mathStr));
+      });
+
+      const container = document.createElement('div');
+      container.className = 'md-block';
+      container.innerHTML = html;
+
+      if (window.renderMathInElement) {
+        renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+
+      return container;
+    }
+
+    function hideSelToolbar() {
+      selToolbar.classList.remove('visible');
+      activeSelection = null;
+    }
+
+    function checkSelection() {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) return hideSelToolbar();
+
+      const text = sel.toString().trim();
+      if (!text || text.length > 80) return hideSelToolbar();
+
+      const range = sel.getRangeAt(0);
+      const containerEl = range.commonAncestorContainer.nodeType === 1
+        ? range.commonAncestorContainer
+        : range.commonAncestorContainer.parentElement;
+
+      const mdBlock = containerEl?.closest('.msg.ai .md-block');
+      if (!mdBlock || containerEl?.closest('.katex') || containerEl?.closest('.word-switch')) {
+        return hideSelToolbar();
+      }
+
+      const rect = range.getBoundingClientRect();
+      if (!rect.width && !rect.height) return hideSelToolbar();
+
+      activeSelection = {
+        range: range.cloneRange(),
+        text,
+        context: mdBlock.textContent.slice(0, 600)
+      };
+
+      selToolbar.classList.add('visible');
+      const tbRect = selToolbar.getBoundingClientRect();
+      const top = Math.max(8, rect.top - tbRect.height - 8);
+      const left = Math.min(
+        window.innerWidth - tbRect.width - 8,
+        Math.max(8, rect.left + rect.width / 2 - tbRect.width / 2)
+      );
+      selToolbar.style.top = `${top}px`;
+      selToolbar.style.left = `${left}px`;
+    }
+
+    let selTimer = null;
+    document.addEventListener('mouseup', () => {
+      clearTimeout(selTimer);
+      selTimer = setTimeout(checkSelection, 30);
+    });
+    document.addEventListener('selectionchange', () => {
+      clearTimeout(selTimer);
+      selTimer = setTimeout(checkSelection, 220);
+    });
+    document.addEventListener('mousedown', (e) => {
+      if (!selToolbar.contains(e.target)) {
+        setTimeout(() => {
+          const sel = window.getSelection();
+          if (!sel || sel.isCollapsed) hideSelToolbar();
+        }, 10);
+      }
+    });
+    chatEl.addEventListener('scroll', hideSelToolbar);
+
+    switchWordBtn.addEventListener('mousedown', e => e.preventDefault());
+    explainSelBtn.addEventListener('mousedown', e => e.preventDefault());
+
+    switchWordBtn.onclick = async () => {
+      if (!activeSelection) return;
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        drawer.classList.add('open');
+        return alert('Please enter your Gemini API key under Settings.');
+      }
+
+      const { range, text, context } = activeSelection;
+      const modelName = (modelInput.value.trim() || 'gemini-3.5-flash-lite').replace(/^models\//, '');
+      const lang = langInput.value.trim() || 'Auto';
+
+      switchWordBtn.disabled = true;
+      switchWordBtn.textContent = 'Loading...';
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              role: 'user',
+              parts: [{
+                text: `Provide 4 alternative words or concise phrases that can replace "${text}" in this context (include simpler words, synonyms, or a helpful equivalent in language preference: ${lang}). Return ONLY a valid JSON array of 4 strings, e.g. ["word1","word2","word3","word4"]. Context: "${context}"`
+              }]
+            }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+        const raw = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '[]';
+        const cleaned = raw.replace(/```(?:json)?/g, '').replace(/```/g, '').trim();
+        let alts = JSON.parse(cleaned);
+        if (!Array.isArray(alts)) alts = [];
+
+        const options = [text, ...alts.filter(w => typeof w === 'string' && w.trim() && w.trim() !== text)];
+        if (options.length <= 1) {
+          hideSelToolbar();
+          return;
+        }
+
+        let idx = 1;
+        const pill = document.createElement('span');
+        pill.className = 'word-switch word-pop';
+        pill.title = 'Click to switch through words';
+
+        const wordSpan = document.createElement('span');
+        wordSpan.textContent = options[idx];
+        const countSpan = document.createElement('span');
+        countSpan.className = 'ws-count';
+        countSpan.textContent = `↻ ${idx + 1}/${options.length}`;
+
+        pill.appendChild(wordSpan);
+        pill.appendChild(countSpan);
+
+        pill.onclick = (ev) => {
+          ev.stopPropagation();
+          idx = (idx + 1) % options.length;
+          wordSpan.textContent = options[idx];
+          countSpan.textContent = `↻ ${idx + 1}/${options.length}`;
+          pill.classList.remove('word-pop');
+          void pill.offsetWidth;
+          pill.classList.add('word-pop');
+        };
+
+        range.deleteContents();
+        range.insertNode(pill);
+        window.getSelection().removeAllRanges();
+        hideSelToolbar();
+      } catch (err) {
+        alert(`Could not switch word: ${err.message}`);
+      } finally {
+        switchWordBtn.disabled = false;
+        switchWordBtn.textContent = '↻ Switch word';
+      }
+    };
+
+    explainSelBtn.onclick = async () => {
+      if (!activeSelection) return;
+      const { text, context } = activeSelection;
+      window.getSelection().removeAllRanges();
+      hideSelToolbar();
+      await runAiRequest(
+        [{ text: `Briefly and clearly explain what "${text}" means in this context: "${context}"` }],
+        `Explain: "${text}"`
+      );
+    };
+
+    function buildInteractiveTest(testData) {
+      testCounter++;
+      const tid = `test_${testCounter}`;
+      const card = document.createElement('div');
+      card.className = 'test-card';
+
+      const title = document.createElement('h3');
+      title.className = 'test-title';
+      title.textContent = testData.title || 'Practice Test';
+      card.appendChild(title);
+
+      const mcqList = Array.isArray(testData.mcq) ? testData.mcq : [];
+      const shortList = Array.isArray(testData.short) ? testData.short : [];
+      const explainList = Array.isArray(testData.explain) ? testData.explain : [];
+
+      if (mcqList.length) {
+        const lbl = document.createElement('div');
+        lbl.className = 'test-section-label';
+        lbl.textContent = 'Part I — Select the Correct Answer';
+        card.appendChild(lbl);
+
+        mcqList.forEach((item, i) => {
+          const qBox = document.createElement('div');
+          qBox.className = 'test-q';
+          const qText = document.createElement('div');
+          qText.className = 'test-q-text';
+          qText.appendChild(renderMarkdownWithMath(`${i + 1}. ${item.q}`));
+          qBox.appendChild(qText);
+
+          const optsWrap = document.createElement('div');
+          optsWrap.className = 'mcq-list';
+          (item.options || []).forEach((opt) => {
+            const label = document.createElement('label');
+            label.className = 'mcq-opt';
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `${tid}_mcq_${i}`;
+            radio.value = opt;
+            const span = document.createElement('span');
+            span.appendChild(renderMarkdownWithMath(String(opt)));
+            label.appendChild(radio);
+            label.appendChild(span);
+            optsWrap.appendChild(label);
+          });
+          qBox.appendChild(optsWrap);
+          card.appendChild(qBox);
+        });
+      }
+
+      if (shortList.length) {
+        const lbl = document.createElement('div');
+        lbl.className = 'test-section-label';
+        lbl.textContent = 'Part II — Write the Answer';
+        card.appendChild(lbl);
+
+        shortList.forEach((item, i) => {
+          const qBox = document.createElement('div');
+          qBox.className = 'test-q';
+          const qText = document.createElement('div');
+          qText.className = 'test-q-text';
+          qText.appendChild(renderMarkdownWithMath(`${mcqList.length + i + 1}. ${item.q}`));
+          qBox.appendChild(qText);
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'bubble-input';
+          input.dataset.shortIdx = i;
+          input.placeholder = item.placeholder || 'Write your answer...';
+          qBox.appendChild(input);
+          card.appendChild(qBox);
+        });
+      }
+
+      if (explainList.length) {
+        const lbl = document.createElement('div');
+        lbl.className = 'test-section-label';
+        lbl.textContent = 'Part III — Explain';
+        card.appendChild(lbl);
+
+        explainList.forEach((item, i) => {
+          const qBox = document.createElement('div');
+          qBox.className = 'test-q';
+          const qText = document.createElement('div');
+          qText.className = 'test-q-text';
+          qText.appendChild(renderMarkdownWithMath(`${mcqList.length + shortList.length + i + 1}. ${item.q}`));
+          qBox.appendChild(qText);
+
+          const ta = document.createElement('textarea');
+          ta.className = 'explain-input';
+          ta.dataset.explainIdx = i;
+          ta.placeholder = 'Write your explanation...';
+          qBox.appendChild(ta);
+          card.appendChild(qBox);
+        });
+      }
+
+      const submitBtn = document.createElement('button');
+      submitBtn.className = 'test-submit-btn';
+      submitBtn.textContent = 'Submit Test for Analysis';
+      submitBtn.onclick = async () => {
+        const lines = [`Here are my submitted answers for "${testData.title || 'Practice Test'}":\n`];
+        let num = 1;
+
+        mcqList.forEach((item, i) => {
+          const chosen = card.querySelector(`input[name="${tid}_mcq_${i}"]:checked`)?.value || '(No answer selected)';
+          lines.push(`${num++}. [Multiple Choice] ${item.q}\nStudent answer: ${chosen}\n`);
+        });
+
+        shortList.forEach((item, i) => {
+          const val = card.querySelector(`.bubble-input[data-short-idx="${i}"]`)?.value.trim() || '(Blank)';
+          lines.push(`${num++}. [Short Answer] ${item.q}\nStudent answer: ${val}\n`);
+        });
+
+        explainList.forEach((item, i) => {
+          const val = card.querySelector(`.explain-input[data-explain-idx="${i}"]`)?.value.trim() || '(Blank)';
+          lines.push(`${num++}. [Explanation] ${item.q}\nStudent answer: ${val}\n`);
+        });
+
+        lines.push(`Please analyze my test in the same language as the test:
+1. Check every single answer (1–${num - 1}), mark whether it is correct or incorrect, and give the right answer/explanation where needed.
+2. Give a clear score and a concrete study checklist explaining **what I need to learn and practice** for the topics I missed.
+3. Add a section titled **Most Likely Questions on a Real Test** (or Pārbaudes Darbs if in Latvian) with 3–5 specific questions/tasks that are most likely to appear on a real school test on this topic.`);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitted ✓';
+        card.querySelectorAll('input, textarea').forEach(el => el.disabled = true);
+
+        await runAiRequest(
+          [{ text: lines.join('\n') }],
+          `Submitted "${testData.title || 'Practice Test'}" for grading and study analysis.`
+        );
+      };
+
+      card.appendChild(submitBtn);
+      return card;
+    }
+
+    function getSystemInstruction() {
+      const name = nameInput.value.trim() || 'FlowerAI';
+      const lang = langInput.value.trim() || 'Auto';
+      const tones = {
+        analytical: 'Be calm, structured, thorough, and intellectually rigorous without filler or excessive emojis.',
+        concise: 'Be direct, clear, high-signal, and concise. Avoid fluff.',
+        socratic: 'Guide the student toward deep understanding with clear reasoning and thoughtful check-in questions.'
+      };
+      let modeRule = '';
+      if (currentMode === 'write') {
+        modeRule = 'Provide a well-structured, step-by-step written explanation.';
+      } else if (currentMode === 'draw') {
+        modeRule = `Explain visually by BOTH drawing AND writing:
+1. First, draw a clear, custom, labeled visual diagram. Either create a clean SVG illustration inside \`\`\`svg ... \`\`\` (always include viewBox="0 0 640 320", clear shapes, readable labels, arrows, or visual math/science models) OR a Mermaid diagram inside \`\`\`mermaid ... \`\`\` for flowcharts/processes/mindmaps.
+2. Right below the drawing, write clear, step-by-step explanations describing what the drawing shows.`;
+      } else if (currentMode === 'quiz') {
+        modeRule = `You are in Test mode.
+If the user asks you to make/create a test (or provides study notes/images for a test), generate an interactive 9-question test formatted strictly inside a \`\`\`testjson ... \`\`\` code block with this exact JSON structure (no comments, valid JSON, NO trailing commas, and use single quotes ' instead of double quotes inside question strings, in the user's language):
+\`\`\`testjson
+{
+  "title": "Topic Test",
+  "mcq": [
+    { "q": "Question 1", "options": ["Option A", "Option B", "Option C", "Option D"] },
+    { "q": "Question 2", "options": ["Option A", "Option B", "Option C", "Option D"] },
+    { "q": "Question 3", "options": ["Option A", "Option B", "Option C", "Option D"] }
+  ],
+  "short": [
+    { "q": "Question 4 (short answer)", "placeholder": "Write your answer..." },
+    { "q": "Question 5 (short answer)", "placeholder": "Write your answer..." },
+    { "q": "Question 6 (short answer)", "placeholder": "Write your answer..." }
+  ],
+  "explain": [
+    { "q": "Question 7 (explain)" },
+    { "q": "Question 8 (explain)" },
+    { "q": "Question 9 (explain)" }
+  ]
+}
+\`\`\`
+Make sure there are exactly 3 mcq, 3 short, and 3 explain questions. If the user is submitting test answers or asking a follow-up question rather than asking for a new test, respond normally with Markdown and KaTeX (do not output testjson).`;
+      }
+      return `You are ${name}, a thoughtful, serious, supportive study assistant. ${tones[toneSelect.value] || tones.analytical} Language preference: ${lang}. ${modeRule}`;
+    }
+
+    function showTypingBubble() {
+      const div = document.createElement('div');
+      div.className = 'msg ai';
+      div.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div;
+    }
+
+    async function appendMessage(role, text) {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+
+      if (role === 'user') {
+        div.textContent = text;
+        chatEl.appendChild(div);
+        chatEl.scrollTop = chatEl.scrollHeight;
+        return;
+      }
+
+      const parts = text.split(/(```[\s\S]*?```)/g);
+      for (const part of parts) {
+        const fenceMatch = part.match(/^```([a-zA-Z0-9_-]*)\s*([\s\S]*?)```$/);
+        if (fenceMatch) {
+          const lang = (fenceMatch[1] || '').toLowerCase();
+          const body = (fenceMatch[2] || '').trim();
+
+          if (lang === 'mermaid') {
+            const box = document.createElement('div');
+            box.className = 'visual-box';
+            const mDiv = document.createElement('div');
+            mDiv.className = 'mermaid';
+            mDiv.textContent = body;
+            box.appendChild(mDiv);
+            div.appendChild(box);
+            setTimeout(() => mermaid.run({ nodes: [mDiv] }).catch(() => {}), 50);
+            continue;
+          }
+
+          if (lang === 'svg' || (!lang && body.startsWith('<svg'))) {
+            const box = document.createElement('div');
+            box.className = 'visual-box';
+            const iframe = document.createElement('iframe');
+            iframe.className = 'svg-frame';
+            iframe.sandbox = '';
+            iframe.srcdoc = `<!DOCTYPE html><html><head><style>body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#fff;}svg{max-width:100%;max-height:280px;height:auto;}</style></head><body>${body}</body></html>`;
+            box.appendChild(iframe);
+            div.appendChild(box);
+            continue;
+          }
+
+          if (lang === 'testjson' || lang === 'json' || body.includes('"mcq"') || body.includes('"short"')) {
+            const parsed = safeParseTestJson(body);
+            if (parsed && (parsed.mcq || parsed.short || parsed.explain)) {
+              div.appendChild(buildInteractiveTest(parsed));
+              continue;
+            }
+          }
+        }
+
+        if (part.trim()) {
+          div.appendChild(renderMarkdownWithMath(part));
+        }
+      }
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    async function runAiRequest(userParts, displayUserText) {
+      const apiKey = apiKeyInput.value.trim();
+      const modelName = (modelInput.value.trim() || 'gemini-3.5-flash-lite').replace(/^models\//, '');
+      if (!apiKey) {
+        drawer.classList.add('open');
+        return alert('Please enter your Gemini API key under Settings.');
+      }
+
+      await appendMessage('user', displayUserText);
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Thinking...';
+      const typingEl = showTypingBubble();
+
+      chatHistory.push({ role: 'user', parts: userParts });
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: getSystemInstruction() }] },
+            contents: chatHistory
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'API error');
+
+        const reply = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || 'No response received.';
+        chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+        typingEl.remove();
+        await appendMessage('ai', reply);
+      } catch (err) {
+        typingEl.remove();
+        await appendMessage('ai', `Error: ${err.message}`);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
+      }
+    }
+
+    async function sendMessage() {
+      const prompt = promptInput.value.trim();
+      if (!prompt && attachedFiles.length === 0) return;
+
+      const userParts = [];
+      if (prompt) userParts.push({ text: prompt });
+      for (const f of attachedFiles) {
+        userParts.push({ inlineData: { mimeType: f.mimeType, data: f.data } });
+      }
+
+      const displayPrompt = prompt + (attachedFiles.length ? `\n[Attached: ${attachedFiles.map(f => f.name).join(', ')}]` : '');
+      promptInput.value = '';
+      attachedFiles = [];
+      renderAttachments();
+
+      await runAiRequest(userParts, displayPrompt);
+    }
+
+    sendBtn.onclick = sendMessage;
+    promptInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    loadPrefs();
+  </script>
+</body>
+</html>
